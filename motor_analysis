@@ -1,0 +1,72 @@
+import numpy as np
+import pandas as pd
+from datetime import datetime, timedelta
+import random
+
+# Configuration for data generation
+num_records = 1000
+start_time = datetime.now()
+time_interval = timedelta(seconds=10)
+
+# Data holders - lists to store the generated data
+timestamps = []
+motor_temp = []
+motor_vibration = []
+motor_current = []
+motor_rpm = []
+status = []
+
+# Function to classify motor status based on sensor values
+def classify_status(temp, vib, curr):
+    if temp > 80 or vib > 5.0 or curr > 18:
+        return 2  # Faulty status
+    elif temp > 70 or vib > 3.5 or curr > 16:
+        return 1  # Warning status
+    else:
+        return 0  # Healthy status
+
+# Simulate Data generation
+for i in range(num_records):
+    timestamps.append(start_time + i * time_interval)
+
+    # Simulate sensor data with small randomness
+    temp = np.random.normal(loc=65, scale=10)  # Simulate temperature with mean 65°C and std dev 10
+    vib = np.random.normal(loc=2.0, scale=1.0)  # Simulate vibration with mean 2 mm/s and std dev 1
+    curr = np.random.normal(loc=12, scale=4)  # Simulate current with mean 12 A and std dev 4
+    rpm = np.random.normal(loc=1500, scale=200)  # Simulate RPM with mean 1500 and std dev 200
+
+    # Occasionally inject faults into the data
+    if i % 250 == 0:
+        temp += random.randint(20, 30) # Increase temp to simulate fault
+        vib += random.uniform(2.0, 3.0) # Increase vibration to simulate fault
+        curr += random.uniform(5.0, 7.0) # Increase current to simulate fault
+
+    # Append rounded sensor values and calculated status to lists
+    motor_temp.append(round(temp, 2))
+    motor_vibration.append(round(vib, 2))
+    motor_current.append(round(curr, 2))
+    motor_rpm.append(int(rpm))
+    status.append(classify_status(temp, vib, curr))
+
+# Create DataFrame from the simulated data
+df = pd.DataFrame({
+    'timestamp': timestamps,
+    'motor_temp': motor_temp,
+    'motor_vibration': motor_vibration,
+    'motor_current': motor_current,
+    'motor_rpm': motor_rpm,
+    'status': status
+})
+
+# Save the DataFrame to a CSV file
+df.to_csv(r'motor_sensor_data.csv', index=True)
+print("✅ Sensor data saved to 'motor_sensor_data.csv'")
+
+# Redefining the classify_status function (already defined above, can be removed)
+def classify_status(temp, vib, curr):
+    if temp > 80 or vib > 5.0 or curr > 18:
+        return 2  # Faulty
+    elif temp > 70 or vib > 3.5 or curr > 16:
+        return 1  # Warning
+    else:
+        return 0  # Healthy
